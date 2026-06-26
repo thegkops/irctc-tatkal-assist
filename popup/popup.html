@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IRCTC Tatkal Assist</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f172a; color: #e2e8f0;
+      width: 340px; min-height: 500px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1e40af, #7c3aed);
+      padding: 14px 16px 12px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .header-icon { font-size: 22px; }
+    .header-title { font-size: 14px; font-weight: 700; color: #fff; letter-spacing: .3px; }
+    .header-sub { font-size: 10px; color: rgba(255,255,255,.7); }
+    .header-right { margin-left: auto; }
+    .settings-btn {
+      background: rgba(255,255,255,.15); border: none; cursor: pointer;
+      color: #fff; padding: 5px 8px; border-radius: 6px; font-size: 14px;
+    }
+
+    .body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+
+    /* TIMER */
+    .timer-card {
+      background: #1e293b; border: 1px solid #334155; border-radius: 10px;
+      padding: 12px; text-align: center;
+    }
+    .timer-label { font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: #64748b; margin-bottom: 6px; }
+    .timer-display { display: flex; justify-content: center; gap: 8px; margin-bottom: 8px; }
+    .td { background: #0f172a; border-radius: 7px; padding: 6px 10px; min-width: 44px; }
+    .td-num { font-size: 20px; font-weight: 800; color: #38bdf8; line-height: 1; font-variant-numeric: tabular-nums; }
+    .td-lbl { font-size: 8px; color: #64748b; text-transform: uppercase; letter-spacing: .5px; }
+    .td-sep { font-size: 20px; font-weight: 700; color: #475569; align-self: flex-start; padding-top: 6px; }
+
+    .timer-tabs { display: flex; gap: 6px; justify-content: center; margin-bottom: 8px; }
+    .ttab {
+      font-size: 10px; font-weight: 600; padding: 3px 10px; border-radius: 5px;
+      cursor: pointer; border: 1px solid #334155; color: #64748b; background: transparent;
+      transition: all .15s;
+    }
+    .ttab.active { background: #1e40af; border-color: #1e40af; color: #fff; }
+
+    .alarm-row { display: flex; gap: 6px; }
+    .alarm-btn {
+      flex: 1; font-size: 11px; font-weight: 600; padding: 7px; border-radius: 7px;
+      cursor: pointer; border: none; transition: all .15s;
+    }
+    .alarm-set { background: #059669; color: #fff; }
+    .alarm-set:hover { background: #047857; }
+    .alarm-cancel { background: #334155; color: #94a3b8; }
+    .alarm-cancel:hover { background: #475569; color: #e2e8f0; }
+    .alarm-status { font-size: 10px; color: #10b981; margin-top: 4px; min-height: 14px; text-align: center; }
+    .alarm-status.off { color: #64748b; }
+
+    /* JOURNEY */
+    .section-title {
+      font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;
+      color: #64748b; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+    }
+    .section-title::after { content: ''; flex: 1; height: 1px; background: #1e293b; }
+
+    .journey-card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 10px; }
+    .jrow { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+    .jfield label { font-size: 10px; color: #64748b; font-weight: 500; display: block; margin-bottom: 3px; }
+    .jfield input, .jfield select {
+      width: 100%; background: #0f172a; border: 1px solid #334155; border-radius: 5px;
+      color: #e2e8f0; font-size: 11px; padding: 5px 7px; outline: none;
+    }
+    .jfield input:focus, .jfield select:focus { border-color: #3b82f6; }
+    .jfield select option { background: #1e293b; }
+    .date-row { margin-bottom: 6px; }
+
+    /* PASSENGERS */
+    .pax-summary { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 10px; }
+    .pax-list { display: flex; flex-direction: column; gap: 5px; max-height: 120px; overflow-y: auto; }
+    .pax-row {
+      display: flex; align-items: center; gap: 8px;
+      background: #0f172a; border-radius: 6px; padding: 6px 8px;
+      font-size: 11px;
+    }
+    .pax-num { width: 16px; height: 16px; background: #1e40af; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; flex-shrink: 0; }
+    .pax-info { flex: 1; }
+    .pax-name { font-weight: 600; color: #e2e8f0; }
+    .pax-meta { font-size: 10px; color: #64748b; }
+    .pax-empty { color: #475569; font-size: 11px; text-align: center; padding: 8px; }
+
+    /* ACTIONS */
+    .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .action-btn {
+      font-size: 11px; font-weight: 600; padding: 9px 8px; border-radius: 8px;
+      border: none; cursor: pointer; transition: all .15s; text-align: center;
+    }
+    .action-primary { background: #1e40af; color: #fff; grid-column: 1/-1; font-size: 12px; }
+    .action-primary:hover { background: #1d4ed8; }
+    .action-secondary { background: #1e293b; color: #94a3b8; border: 1px solid #334155; }
+    .action-secondary:hover { background: #334155; color: #e2e8f0; }
+    .action-green { background: #064e3b; color: #34d399; border: 1px solid #065f46; }
+    .action-green:hover { background: #065f46; }
+
+    /* TOGGLE */
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; }
+    .toggle-label { font-size: 11px; color: #94a3b8; }
+    .toggle { position: relative; display: inline-block; width: 34px; height: 18px; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #334155; border-radius: 18px; transition: .2s; }
+    .slider::before { position: absolute; content: ''; height: 12px; width: 12px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+    input:checked + .slider { background: #1e40af; }
+    input:checked + .slider::before { transform: translateX(16px); }
+
+    /* MISC */
+    .footer { padding: 8px 12px; border-top: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center; }
+    .footer-text { font-size: 10px; color: #475569; }
+    .footer-link { font-size: 10px; color: #3b82f6; cursor: pointer; text-decoration: none; }
+    ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: #334155; border-radius: 2px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <span class="header-icon">🚂</span>
+    <div>
+      <div class="header-title">Tatkal Assist</div>
+      <div class="header-sub">IRCTC Fast Booking</div>
+    </div>
+    <div class="header-right">
+      <button class="settings-btn" id="openOptions" title="Settings">⚙️</button>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <!-- COUNTDOWN TIMER -->
+    <div class="timer-card">
+      <div class="timer-label">Tatkal Opens In</div>
+      <div class="timer-tabs">
+        <button class="ttab active" data-window="ac">AC (10:00 AM)</button>
+        <button class="ttab" data-window="nonac">Non-AC (11:00 AM)</button>
+      </div>
+      <div class="timer-display">
+        <div class="td"><div class="td-num" id="th">00</div><div class="td-lbl">hrs</div></div>
+        <div class="td-sep">:</div>
+        <div class="td"><div class="td-num" id="tm">00</div><div class="td-lbl">min</div></div>
+        <div class="td-sep">:</div>
+        <div class="td"><div class="td-num" id="ts">00</div><div class="td-lbl">sec</div></div>
+      </div>
+      <div class="alarm-row">
+        <button class="alarm-btn alarm-set" id="setAlarm">⏰ Set Auto-Open</button>
+        <button class="alarm-btn alarm-cancel" id="cancelAlarm">✕ Cancel</button>
+      </div>
+      <div class="alarm-status off" id="alarmStatus">No alarm set</div>
+    </div>
+
+    <!-- JOURNEY PREFERENCES -->
+    <div class="section-title">Journey</div>
+    <div class="journey-card">
+      <div class="jrow">
+        <div class="jfield">
+          <label>From Station</label>
+          <input type="text" id="jFrom" placeholder="NDLS" maxlength="5" style="text-transform:uppercase" />
+        </div>
+        <div class="jfield">
+          <label>To Station</label>
+          <input type="text" id="jTo" placeholder="CSMT" maxlength="5" style="text-transform:uppercase" />
+        </div>
+      </div>
+      <div class="jrow">
+        <div class="jfield">
+          <label>Class</label>
+          <select id="jClass">
+            <option value="">Any</option>
+            <option value="3A">3A — AC 3 Tier</option>
+            <option value="2A">2A — AC 2 Tier</option>
+            <option value="1A">1A — AC First</option>
+            <option value="SL">SL — Sleeper</option>
+            <option value="CC">CC — AC Chair</option>
+            <option value="2S">2S — Second Sitting</option>
+          </select>
+        </div>
+        <div class="jfield">
+          <label>Quota</label>
+          <select id="jQuota">
+            <option value="TATKAL">Tatkal</option>
+            <option value="GENERAL">General</option>
+            <option value="PREMIUM TATKAL">Prem. Tatkal</option>
+            <option value="LADIES">Ladies</option>
+          </select>
+        </div>
+      </div>
+      <div class="date-row jfield">
+        <label>Journey Date</label>
+        <input type="date" id="jDate" />
+      </div>
+      <div class="toggle-row">
+        <span class="toggle-label">Auto-fill search form</span>
+        <label class="toggle"><input type="checkbox" id="autoSearch" checked /><span class="slider"></span></label>
+      </div>
+    </div>
+
+    <!-- PASSENGERS -->
+    <div class="section-title">Passengers</div>
+    <div class="pax-summary">
+      <div class="toggle-row" style="margin-bottom:6px">
+        <span class="toggle-label">Auto-fill passenger form</span>
+        <label class="toggle"><input type="checkbox" id="autoFill" checked /><span class="slider"></span></label>
+      </div>
+      <div class="pax-list" id="paxList">
+        <div class="pax-empty">No passengers saved — open Settings to add</div>
+      </div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="section-title">Actions</div>
+    <div class="action-grid">
+      <button class="action-btn action-primary" id="openIRCTC">🚀 Open IRCTC Now</button>
+      <button class="action-btn action-secondary" id="fillSearch">📋 Fill Search Form</button>
+      <button class="action-btn action-green" id="fillPax">👥 Fill Passengers</button>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <span class="footer-text">v1.0 · IRCTC Tatkal Assist</span>
+    <a class="footer-link" id="openOptions2">⚙️ Manage Profiles</a>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

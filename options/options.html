@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IRCTC Tatkal Assist — Settings</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f172a; color: #e2e8f0; min-height: 100vh;
+    }
+    .page { max-width: 720px; margin: 0 auto; padding: 24px 20px 60px; }
+
+    /* HEADER */
+    .page-header { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; padding-bottom: 16px; border-bottom: 1px solid #1e293b; }
+    .page-header h1 { font-size: 18px; font-weight: 700; }
+    .page-header .tag { font-size: 10px; background: #1e40af; color: #bfdbfe; padding: 2px 8px; border-radius: 4px; font-weight: 600; letter-spacing: .5px; }
+
+    /* SECTION */
+    .section { margin-bottom: 28px; }
+    .section-head { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #64748b; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .section-head::after { content: ''; flex: 1; height: 1px; background: #1e293b; }
+
+    /* PAX CARDS */
+    .pax-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+    .pax-card {
+      background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 14px;
+    }
+    .pax-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .pax-num { width: 22px; height: 22px; background: #1e40af; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+    .pax-card-title { font-size: 13px; font-weight: 600; }
+    .pax-active-toggle { margin-left: auto; }
+
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 10px; color: #64748b; font-weight: 500; }
+    .field input, .field select {
+      background: #0f172a; border: 1px solid #334155; border-radius: 6px;
+      color: #e2e8f0; font-size: 12px; padding: 6px 8px; outline: none; width: 100%;
+    }
+    .field input:focus, .field select:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,.2); }
+    .field.full { grid-column: 1 / -1; }
+    .field select option { background: #1e293b; }
+
+    /* SETTINGS */
+    .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .setting-card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 14px; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .setting-label { font-size: 12px; font-weight: 600; }
+    .setting-desc { font-size: 11px; color: #64748b; margin-top: 4px; line-height: 1.5; }
+
+    /* TOGGLE */
+    .toggle { position: relative; display: inline-block; width: 38px; height: 20px; flex-shrink: 0; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #334155; border-radius: 20px; transition: .2s; }
+    .slider::before { position: absolute; content: ''; height: 14px; width: 14px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+    input:checked + .slider { background: #1e40af; }
+    input:checked + .slider::before { transform: translateX(18px); }
+
+    /* BUTTONS */
+    .btn-row { display: flex; gap: 8px; margin-top: 20px; }
+    .btn {
+      font-size: 13px; font-weight: 600; padding: 10px 20px; border-radius: 8px;
+      border: none; cursor: pointer; transition: all .15s;
+    }
+    .btn-primary { background: #1e40af; color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-secondary { background: #1e293b; color: #94a3b8; border: 1px solid #334155; }
+    .btn-secondary:hover { background: #334155; color: #e2e8f0; }
+    .btn-danger { background: #7f1d1d; color: #fca5a5; border: 1px solid #991b1b; }
+    .btn-danger:hover { background: #991b1b; }
+
+    .save-status { font-size: 12px; color: #10b981; margin-left: 10px; opacity: 0; transition: opacity .3s; }
+    .save-status.show { opacity: 1; }
+
+    /* ABOUT */
+    .about-card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; }
+    .about-card p { font-size: 12px; color: #64748b; line-height: 1.7; margin-bottom: 8px; }
+    .about-card ul { font-size: 12px; color: #64748b; padding-left: 18px; line-height: 2; }
+    .about-card .warn { color: #fbbf24; font-weight: 600; }
+
+    ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: #334155; border-radius: 2px; }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div class="page-header">
+    <span style="font-size:24px">🚂</span>
+    <div>
+      <h1>IRCTC Tatkal Assist</h1>
+      <div style="font-size:12px;color:#64748b;margin-top:2px">Settings &amp; Passenger Profiles</div>
+    </div>
+    <div class="tag">v1.0</div>
+  </div>
+
+  <!-- PASSENGERS -->
+  <div class="section">
+    <div class="section-head">Passenger Profiles (up to 6)</div>
+    <div class="pax-cards" id="paxCards"></div>
+  </div>
+
+  <!-- BEHAVIOUR -->
+  <div class="section">
+    <div class="section-head">Automation Settings</div>
+    <div class="settings-grid">
+      <div class="setting-card">
+        <div class="setting-row">
+          <span class="setting-label">Auto-fill Search Form</span>
+          <label class="toggle"><input type="checkbox" id="autoSearch" /><span class="slider"></span></label>
+        </div>
+        <div class="setting-desc">Automatically fill From, To, Date, Quota and Class when IRCTC search page loads.</div>
+      </div>
+      <div class="setting-card">
+        <div class="setting-row">
+          <span class="setting-label">Auto-fill Passengers</span>
+          <label class="toggle"><input type="checkbox" id="autoFill" /><span class="slider"></span></label>
+        </div>
+        <div class="setting-desc">Fill saved passenger details when the passenger info page loads.</div>
+      </div>
+      <div class="setting-card">
+        <div class="setting-row">
+          <span class="setting-label">Auto-advance Steps</span>
+          <label class="toggle"><input type="checkbox" id="autoAdvance" /><span class="slider"></span></label>
+        </div>
+        <div class="setting-desc">Auto-click "Book Now" and confirm buttons after berth/class is selected (stops before payment).</div>
+      </div>
+      <div class="setting-card">
+        <div class="setting-row">
+          <span class="setting-label">Highlight Available</span>
+          <label class="toggle"><input type="checkbox" id="highlightAvail" /><span class="slider"></span></label>
+        </div>
+        <div class="setting-desc">Highlight trains that match your preferred class on the train list page.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVE / RESET -->
+  <div class="btn-row">
+    <button class="btn btn-primary" id="saveBtn">💾 Save All Settings</button>
+    <button class="btn btn-secondary" id="exportBtn">📤 Export Profiles</button>
+    <button class="btn btn-secondary" id="importBtn">📥 Import Profiles</button>
+    <button class="btn btn-danger" id="resetBtn">🗑 Reset</button>
+    <span class="save-status" id="saveStatus">✓ Saved!</span>
+    <input type="file" id="importFile" accept=".json" style="display:none" />
+  </div>
+
+  <!-- ABOUT -->
+  <div class="section" style="margin-top:24px">
+    <div class="section-head">How It Works</div>
+    <div class="about-card">
+      <p>This extension speeds up IRCTC Tatkal booking by pre-filling forms with your saved passenger and journey details. It does <span class="warn">not</span> bypass CAPTCHA or auto-submit payments — those steps always require you.</p>
+      <ul>
+        <li><strong>Timer:</strong> Countdown to 10:00 AM (AC) / 11:00 AM (Non-AC) Tatkal opening</li>
+        <li><strong>Auto-open:</strong> Set an alarm — the extension opens IRCTC tab exactly at the right second</li>
+        <li><strong>Form fill:</strong> Injects passenger details into Angular form fields correctly</li>
+        <li><strong>Auto-advance:</strong> Clicks through availability → berth selection → passenger form → review</li>
+        <li><strong>Security:</strong> All data is stored locally in your browser. Nothing is sent externally.</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+<script src="options.js"></script>
+</body>
+</html>
